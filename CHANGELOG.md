@@ -1,5 +1,10 @@
 # nexoraOS changelog
 
+## 2.8
+- Release signing configuration and optional signed APK build (requires private signing secrets).
+- Restricted native browser bridge to trusted main-frame origin.
+- Local settings and bookmarks backup and restore.
+- YouTube unchanged until 3.0.
 ## 2.7
 - Native Nexora app icon.
 - Settings software update checker and release notes.
