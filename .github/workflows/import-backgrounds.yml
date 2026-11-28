@@ -1,0 +1,40 @@
+name: Import cinematic backgrounds
+on:
+  push:
+    paths:
+      - '.github/workflows/import-backgrounds.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate public website media
+        run: |
+          set -euo pipefail
+          mkdir -p assets/videos
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          curl --fail --location --silent --show-error --retry 2 'https://storage-download.videogen.io/r2dl/998decb5-ac3f-4409-b331-0d7f469e53e4/primary-source?exp=1796449866&sig=4ec81b2519017f125d33b2d2682614e491b7a477c81a1de6c0f3e51db8350264&name=Twilight%20Cloud%20Horizon.mp4' -o assets/videos/aviation-sunset.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 assets/videos/aviation-sunset.mp4 | grep -q .
+          curl --fail --location --silent --show-error --retry 2 'https://storage-download.videogen.io/r2dl/14e75d38-c092-42b9-9db0-c628da76529a/primary-source?exp=1796449865&sig=11ab381dba645c302c4ae1666778ea3bb7082d6d78ba25c68420cda51491b72d&name=Twilight%20Alpine%20Reflections.mp4' -o assets/videos/dashboard-sunset.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 assets/videos/dashboard-sunset.mp4 | grep -q .
+          curl --fail --location --silent --show-error --retry 2 'https://storage-download.videogen.io/r2dl/08a383d7-d455-4df6-a876-1c98041e7866/primary-source?exp=1796449865&sig=50dd0e3cff830fea9d899c8efc91fdea5cd630c9996fc9b19476eaad1a6823cb&name=Bright%20Morning%20Dashboard.mp4' -o assets/videos/dashboard-morning.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 assets/videos/dashboard-morning.mp4 | grep -q .
+          curl --fail --location --silent --show-error --retry 2 'https://storage-download.videogen.io/r2dl/a95fca6a-651c-44e5-9059-b4943ebd72f5/primary-source?exp=1796449865&sig=54b55f881ec586ef5d76857c42cddcd20dbc7ec738bffb741fe2d96dffa3543a&name=Bright%20Midday%20Dashboard.mp4' -o assets/videos/dashboard-noon.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 assets/videos/dashboard-noon.mp4 | grep -q .
+          curl --fail --location --silent --show-error --retry 2 'https://storage-download.videogen.io/r2dl/f0aa708e-03f0-4020-9fd9-d59159401a4a/primary-source?exp=1796449866&sig=70cbaa0950478e504044692a0d3f9f95cf310ceb489b64fc00e4d4a1c85c965b&name=Moonlit%20Mountain%20Dashboard.mp4' -o assets/videos/dashboard-night.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 assets/videos/dashboard-night.mp4 | grep -q .
+          curl --fail --location --silent --show-error --retry 2 'https://storage-download.videogen.io/r2dl/da936881-fa62-44bd-acfd-04128508cf20/primary-source?exp=1796449867&sig=c61647680092a350f02e3a90db733a9129da25d72fd85ac17c534ee56bfbbf5d&name=Aviation%20Morning%20Sky.mp4' -o assets/videos/aviation-morning.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 assets/videos/aviation-morning.mp4 | grep -q .
+          curl --fail --location --silent --show-error --retry 2 'https://storage-download.videogen.io/r2dl/d715068a-eaff-477c-9e17-9d1a5e154a3a/primary-source?exp=1796449867&sig=935b97545a28930c104038146bfe54dcdf6669dc5e715eac74b840ef40a42d94&name=Aviation%20Under%20Bright%20Skies.mp4' -o assets/videos/aviation-noon.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 assets/videos/aviation-noon.mp4 | grep -q .
+          curl --fail --location --silent --show-error --retry 2 'https://storage-download.videogen.io/r2dl/aed9b7ed-93c0-48b0-9f2e-36ed8f98401a/primary-source?exp=1796449867&sig=627a960ed135a86ced4eb66b1091b9fd2be38952dc952dc91efb76578271f731&name=Midnight%20Aviation%20Sky.mp4' -o assets/videos/aviation-night.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 assets/videos/aviation-night.mp4 | grep -q .
+      - name: Commit media
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/videos
+          if ! git diff --cached --quiet; then git commit -m 'Add eight cinematic background videos'; git push; fi
