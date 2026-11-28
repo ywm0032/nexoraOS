@@ -1,5 +1,11 @@
 # nexoraOS changelog
 
+## 2.9
+- Persistent local audio library, search, playlists, shuffle, repeat, volume and resume position.
+- Shared dashboard and library playback controls.
+- Reduced hidden-page updates and native service worker registration.
+- Panel-style touch click.
+- Spotify remains official embed/search; YouTube unchanged.
 ## 2.8
 - Release signing configuration and optional signed APK build (requires private signing secrets).
 - Restricted native browser bridge to trusted main-frame origin.
