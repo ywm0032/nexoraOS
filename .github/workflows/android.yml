@@ -1,6 +1,11 @@
 name: Android APK
 on:
   workflow_dispatch:
+    inputs:
+      signed_release:
+        description: Build permanently signed APK (requires configured secrets)
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['android/**', 'index.html', 'assets/**', '.github/workflows/android.yml']
@@ -24,9 +29,38 @@ jobs:
           cp index.html manifest.json sw.js android/app/src/main/assets/
           if [ -d assets ]; then cp -r assets android/app/src/main/assets/; fi
       - name: Build APK
+        if: ${{ !inputs.signed_release }}
         working-directory: android
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.signed_release }}
         with:
           name: nexoraOS-Android
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Build signed release
+        if: ${{ inputs.signed_release }}
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.NEXORA_KEYSTORE_BASE64 }}
+          NEXORA_KEYSTORE_PASSWORD: ${{ secrets.NEXORA_KEYSTORE_PASSWORD }}
+          NEXORA_KEY_ALIAS: ${{ secrets.NEXORA_KEY_ALIAS }}
+          NEXORA_KEY_PASSWORD: ${{ secrets.NEXORA_KEY_PASSWORD }}
+        run: |
+          set -eu
+          : "${KEYSTORE_BASE64:?Missing signing keystore secret}"
+          : "${NEXORA_KEYSTORE_PASSWORD:?Missing signing password}"
+          : "${NEXORA_KEY_ALIAS:?Missing signing alias}"
+          : "${NEXORA_KEY_PASSWORD:?Missing key password}"
+          export NEXORA_KEYSTORE_PATH="$RUNNER_TEMP/nexora-release.jks"
+          trap 'rm -f "$NEXORA_KEYSTORE_PATH"' EXIT
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$NEXORA_KEYSTORE_PATH"
+          gradle assembleRelease --no-daemon
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.signed_release }}
+        with:
+          name: nexoraOS-signed-release
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
