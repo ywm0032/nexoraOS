@@ -1,5 +1,8 @@
 plugins { id 'com.android.application' version '8.7.3' }
-android { namespace 'com.nexora.os'; compileSdk 35
- defaultConfig { applicationId 'com.nexora.os'; minSdk 26; targetSdk 35; versionCode 27; versionName '2.7' }
+def signingReady = ['NEXORA_KEYSTORE_PATH','NEXORA_KEYSTORE_PASSWORD','NEXORA_KEY_ALIAS','NEXORA_KEY_PASSWORD'].every { System.getenv(it) }
+android {
+ signingConfigs { if (signingReady) { release { storeFile file(System.getenv('NEXORA_KEYSTORE_PATH')); storePassword System.getenv('NEXORA_KEYSTORE_PASSWORD'); keyAlias System.getenv('NEXORA_KEY_ALIAS'); keyPassword System.getenv('NEXORA_KEY_PASSWORD') } } }
+ buildTypes { release { if (signingReady) signingConfig signingConfigs.release } } namespace 'com.nexora.os'; compileSdk 35
+ defaultConfig { applicationId 'com.nexora.os'; minSdk 26; targetSdk 35; versionCode 28; versionName '2.8' }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
