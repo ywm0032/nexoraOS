@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: nexoraos-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ACCESS_TOKEN
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        value: https://ywm0032.github.io
